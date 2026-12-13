@@ -1,0 +1,14 @@
+{
+  "name": "note-drop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An ear training game: notes of a key fall, and you play each one before it lands",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node tools/serve.js 8002",
+    "test": "node --test tests/game-spec.js"
+  }
+}

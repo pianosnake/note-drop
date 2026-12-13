@@ -1,0 +1,364 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #141b33;
+  color: #eef2ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  height: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+}
+
+.stat span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f9bc4;
+}
+
+.stat b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pause {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  background: #26305a;
+  color: #eef2ff;
+  font-size: 14px;
+}
+
+/* The degrees in the order they come in: lit once in play. */
+.degrees {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 10px 0 8px;
+}
+
+.degree {
+  flex: 1;
+  min-width: 0;
+  max-width: 30px;
+  padding: 3px 0;
+  border-radius: 6px;
+  background: #1d2547;
+  color: #4b5683;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* In play: every degree up to and including the newest. */
+.degree.on {
+  background: #ffd166;
+  color: #141b33;
+  font-weight: 700;
+}
+
+/* The field: ROWS (9) rows; a block is one row tall, and moves by whole rows (translateY in % of its own height). */
+.field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(#1b2347, #222c58);
+}
+
+.field.shake {
+  animation: shake 0.25s;
+}
+
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.stack {
+  position: absolute;
+  inset: 0;
+}
+
+.block {
+  position: absolute;
+  top: 0;
+  height: calc(100% / 9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.block.drop {
+  background: #ffd166;
+  color: #141b33;
+  font-size: 26px;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.5);
+}
+
+.block.settle {
+  transition: left 0.15s, width 0.15s, transform 0.25s ease-in, opacity 0.4s;
+}
+
+.block.right, .block.cleared {
+  background: #5ee6a8;
+  box-shadow: 0 0 18px rgba(94, 230, 168, 0.7);
+  opacity: 0;
+  transition: left 0.15s, width 0.15s, transform 0.25s ease-in, opacity 0.3s 0.15s;
+}
+
+.block.miss, .block.stacked {
+  background: #d9617b;
+  color: #fff;
+  box-shadow: inset 0 -3px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+}
+
+.popup {
+  position: absolute;
+  bottom: 20%;
+  transform: translateX(-50%);
+  color: #5ee6a8;
+  font-weight: 700;
+  animation: rise 0.8s forwards;
+  pointer-events: none;
+}
+
+.popup.lost {
+  color: #d9617b;
+}
+
+@keyframes rise {
+  to { bottom: 40%; opacity: 0; }
+}
+
+.banner {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 800;
+  pointer-events: none;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.banner-sub {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffd166;
+}
+
+.field.paused .block.drop {
+  opacity: 0.3;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: rgba(20, 27, 51, 0.92);
+  z-index: 2;
+}
+
+.overlay[hidden], .banner[hidden] {
+  display: none;
+}
+
+.overlay h1 {
+  margin: 0 0 12px;
+  font-size: 34px;
+}
+
+.overlay p {
+  max-width: 320px;
+  margin: 0 0 20px;
+  line-height: 1.45;
+  color: #c4cceb;
+}
+
+.start {
+  padding: 14px 44px;
+  border: 0;
+  border-radius: 28px;
+  background: #ffd166;
+  color: #141b33;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.setup {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #2f3a66;
+}
+
+.setup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.setup-row span {
+  flex: none;
+  width: 58px;
+  text-align: left;
+  font-size: 13px;
+  color: #8f9bc4;
+}
+
+.setup select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 30px 0 12px;
+  border: 0;
+  border-radius: 17px;
+  background: #26305a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23c4cceb'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: #eef2ff;
+  font: inherit;
+  font-size: 14px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.setup select:disabled {
+  opacity: 0.45;
+}
+
+.setup select.channel {
+  flex: none;
+  width: 82px;
+}
+
+.setup select[hidden] {
+  display: none;
+}
+
+.midi-status {
+  margin: 4px 0 0 !important;
+  min-height: 1.4em;
+  font-size: 13px;
+}
+
+/* One octave: the columns above line up with the keys. */
+.keyboard {
+  position: relative;
+  height: 150px;
+  flex: none;
+}
+
+.key {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  transition: background 0.08s;
+}
+
+.key.white {
+  height: 100%;
+  background: #f4f6fc;
+  border: 1px solid #141b33;
+  border-radius: 0 0 8px 8px;
+}
+
+.key.black {
+  height: 50%;
+  background: #262b3d;
+  border: 0 solid #f4f6fc;   /* white sides: a line between black keys that touch */
+  border-width: 0 1.5px 1.5px;
+  border-radius: 0 0 8px 8px;
+  z-index: 1;
+}
+
+.key-label {
+  font-size: 11px;
+  color: #9aa3c2;
+}
+
+@media (hover: none) {
+  .key-label { display: none; }
+}
+
+/* The tonic: a dot on its key. */
+.key.tonic::after {
+  content: '';
+  position: absolute;
+  bottom: 26px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #ffd166;
+}
+
+.key.shown { background: #ffd166; }
+
+.key-badge {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 26px;
+  padding: 3px 5px;
+  border-radius: 13px;
+  background: #141b33;
+  color: #ffd166;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  z-index: 2;
+}
+
+.key.black .key-badge {
+  bottom: 12px;
+}
+
+.key.down { background: #b8c4f0; }
+.key.right { background: #5ee6a8; }
+.key.wrong { background: #d9617b; }
+.key.answer { background: #ffd166; }
