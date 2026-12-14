@@ -5,8 +5,9 @@ Play each one before it lands: on a MIDI keyboard (any octave), the keyboard on 
 **A W S E D F T G Y H U J** (C to B). The tonic has a dot on its key.
 
 - A right answer sends the note to its key and scores a point. The fall gets 3% faster with each one, from 7 s
-  down to 1.6 s (by about level 7); from level 15 it speeds up again, down to 1 s. Level 14 spreads the notes over 2 octaves (C3-B4), 15 over 3
-  (C3-B5) and 16 on over 4 (C2-B5): any octave of the right key counts.
+  down to 1.6 s (by about level 7). Level 12 brings in the last note; then each level spreads the notes further up and
+  down from the tonic's octave, 4 semitones each way (G♯3-D♯5 at level 13), until 2 octaves each way at level 18
+  (C2-B6). Any octave of the right key counts. Only from level 19 does the fall speed up again, down to 1 s.
 - A wrong key costs a point (not below 0) and makes the falling note fall faster, and it can't be won any more: the
   right key after it piles the note up, as if missed. So does slamming many keys at once (a right key counts only
   with no other key within 60 ms after it).

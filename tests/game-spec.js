@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ORDER, ROWS, Stack, columnX, octavesFor, noteValue, SOLFEGE, fallMs, isRight, levelFor, newDegree, pickDegree, pickFrom, pool, semitones,
+  ORDER, ROWS, Stack, columnX, spreadFor, rangeFor, noteValue, SOLFEGE, fallMs, isRight, levelFor, newDegree, pickDegree, pickFrom, pool, semitones,
   START_FALL, MIN_FALL, FAST_LEVEL, FASTEST_FALL, firstRight,
 } from '../js/game.js';
 import { spriteSlot, SPRITE } from '../js/Playable.js';
@@ -34,11 +34,11 @@ test('faster with every right answer, down to the fastest', () => {
   assert.equal(fallMs(0), START_FALL);
   assert.ok(fallMs(10) < fallMs(9));
   const fast = firstRight(FAST_LEVEL);
-  assert.equal(fast, 107, 'level 15 at 107 right answers');
+  assert.equal(fast, 139, 'level 19 at 139 right answers: after the widest range');
   assert.equal(levelFor(fast), FAST_LEVEL);
   assert.equal(levelFor(fast - 1), FAST_LEVEL - 1);
   assert.equal(fallMs(60), MIN_FALL, 'at the floor by the chromatic levels');
-  assert.equal(fallMs(fast - 1), MIN_FALL, 'and there until level 15');
+  assert.equal(fallMs(fast - 1), MIN_FALL, 'and there through the widening levels');
   assert.equal(fallMs(fast), MIN_FALL);
   assert.ok(fallMs(fast + 1) < MIN_FALL, 'then faster again');
   assert.ok(fallMs(fast + 10) < fallMs(fast + 9));
@@ -82,22 +82,30 @@ test('practice: the next note from the chosen ones only', () => {
   assert.equal(pickFrom(['♯4'], null, ['♯4', '♯4']), '♯4', 'one note chosen: that one');
 });
 
-test('levels 14, 15 and 16 on: the notes in 2, 3 and 4 octaves', () => {
-  assert.deepEqual([1, 13, 14, 15, 16, 30].map(octavesFor), [1, 1, 2, 3, 4, 4]);
+test('after all the notes (level 12): 4 semitones wider each way each level, up to 2 octaves each way at 18', () => {
+  assert.deepEqual([1, 12, 13, 14, 15, 16, 17, 18, 19, 30].map(spreadFor), [0, 0, 4, 8, 12, 16, 20, 24, 24, 24]);
   const range = (level) => {
     const values = [];
     for (let r = 0; r < 1; r += 0.01) ORDER.forEach((d) => values.push(noteValue(60, d, level, () => r)));
     return [Math.min(...values), Math.max(...values)];
   };
-  assert.deepEqual(range(13), [60, 71], 'C4-B4');
-  assert.deepEqual(range(14), [48, 71], 'C3-B4');
+  assert.deepEqual(range(12), [60, 71], 'C4-B4');
+  assert.deepEqual(range(13), [56, 75], 'G♯3-D♯5');
   assert.deepEqual(range(15), [48, 83], 'C3-B5');
-  assert.deepEqual(range(16), [36, 83], 'C2-B5');
-  for (let r = 0; r < 1; r += 0.01) {
-    const v = noteValue(60, '♭6', 16, () => r);
-    assert.ok(isRight(v, 60, '♭6'), 'still the degree, any octave');
-    assert.ok(v >= SPRITE.lowest && v <= SPRITE.highest, `${v} is in the sprite`);
-    assert.ok(Math.abs(spriteSlot(v).semitones) <= 1);
+  assert.deepEqual(range(18), [36, 95], 'C2-B6');
+  assert.deepEqual(range(25), [36, 95], 'and no wider');
+  for (let level = 13; level <= 18; level++) {
+    const [low, high] = rangeFor(60, level);
+    for (const d of ORDER) {
+      const seen = new Set();
+      for (let r = 0; r < 1; r += 0.001) {
+        const v = noteValue(60, d, level, () => r);
+        assert.ok(isRight(v, 60, d) && v >= low && v <= high, `level ${level}: ${v} for ${d}`);
+        assert.ok(v >= SPRITE.lowest && v <= SPRITE.highest && Math.abs(spriteSlot(v).semitones) <= 1, `${v} in the sprite`);
+        seen.add(v);
+      }
+      assert.equal(seen.size, [...Array(high - low + 1).keys()].filter((i) => isRight(low + i, 60, d)).length, 'every octave of it');
+    }
   }
 });
 
@@ -125,13 +133,10 @@ test('the stack: misses pile up, right answers clear, full just under the top ro
 });
 
 test('every note a game plays is in the sprite, and the sprite is there', () => {
-  // The tonic C4 (or any of G3 .. F♯4, if the key changes again), notes up to an octave above, the cadence's bass an
-  // octave below.
-  for (let tonic = 55; tonic <= 66; tonic++) {
-    [tonic - 12, tonic + 11].forEach((v) => {
-      assert.ok(v >= SPRITE.lowest && v <= SPRITE.highest, `${v}`);
-      assert.ok(Math.abs(spriteSlot(v).semitones) <= 1);
-    });
+  // The widest levels reach C2 and B6; the cadence's bass, an octave below the tonic, is inside that.
+  for (let v = 36; v <= 95; v++) {
+    assert.ok(v >= SPRITE.lowest && v <= SPRITE.highest, `${v}`);
+    assert.ok(Math.abs(spriteSlot(v).semitones) <= 1);
   }
   assert.ok(fs.statSync(new URL('../sounds/epiano.mp3', import.meta.url)).size > 400000);
   assert.match(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'),

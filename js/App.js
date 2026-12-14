@@ -4,7 +4,7 @@ import { Note, cadence, keyName, noteName } from './Note.js';
 import { preload, wake } from './Playable.js';
 import {
   ORDER, ROWS, Stack, columnX, isBlack, fallMs, isRight, levelFor, newDegree, pickFrom, pitchClass, pool,
-  semitones, WRONG_SPEEDUP, FAST_LEVEL, MIN_FALL, noteValue, octavesFor, SOLFEGE,
+  semitones, WRONG_SPEEDUP, FAST_LEVEL, MIN_FALL, noteValue, spreadFor, rangeFor, SOLFEGE,
 } from './game.js';
 import Midi from './midi.js';
 
@@ -173,7 +173,7 @@ export default class App {
     const degree = this.upNext || pickFrom(this.choices(), this.practice ? null : newDegree(this.level), this.recent);
     this.upNext = null;
     this.recent = [...this.recent.slice(-4), degree];
-    const value = noteValue(this.tonic, degree, this.level);   // from level 14, in 2 to 4 octaves
+    const value = noteValue(this.tonic, degree, this.level);   // from level 13, spread wider up and down
     const el = document.createElement('div');
     el.className = 'block drop';
     el.textContent = '♪';
@@ -346,8 +346,9 @@ export default class App {
     this.showDegrees();
     this.showScore();
     // The new degree isn't named here: it comes right after the cadence, shown on its key.
-    const octaves = octavesFor(this.level), wider = octaves > octavesFor(this.level - 1);
-    const sub = [wider ? `${['', 'one', 'two', 'three', 'four'][octaves]} octaves` : '', this.level >= FAST_LEVEL ? 'faster' : '']
+    const spread = spreadFor(this.level), wider = spread > spreadFor(this.level - 1);
+    const [low, high] = rangeFor(this.tonic, this.level);
+    const sub = [wider ? `notes ${noteName(low)} to ${noteName(high)}` : '', this.level >= FAST_LEVEL ? 'faster' : '']
       .filter(Boolean).join(' · ') || (this.practice ? '' : 'all the notes');
     this.banner(`Level ${this.level}`, fresh ? '' : sub);
     await wait(1000);

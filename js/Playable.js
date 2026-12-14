@@ -15,8 +15,8 @@
 // before any gesture suspended, and Node (the tests) has none. Nothing here touches `window` until then.
 
 export const SPRITE = {
-  lowest: 36,     // C2 .. G♯6: every note a question can ask for
-  highest: 92,
+  lowest: 36,     // C2 .. B6: the widest levels reach them (game.js rangeFor: 2 octaves each way around C4 .. B4)
+  highest: 95,
   step: 3,        // a recording every 3 semitones, each played up to a semitone up or down
   slot: 2.8,      // seconds per recording in the file
   lead: 0.03,     // silence before each recording's attack

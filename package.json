@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node tools/serve.js 8002",
-    "test": "node --test tests/game-spec.js"
+    "test": "node --test tests/game-spec.js",
+    "sprite": "node tools/build-sprite.js"
   }
 }
