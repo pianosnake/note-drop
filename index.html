@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Note Drop">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="images/icon-192.png">
   <title>Note Drop</title>
   <link rel="stylesheet" href="css/styles.css">
   <link id="epianoSprite" rel="prefetch" href="sounds/epiano.mp3">
@@ -17,10 +18,10 @@
 <body>
 <div class="game">
   <header>
-    <div class="stat"><span>Score</span><b id="score">0</b></div>
-    <div class="stat"><span>Level</span><b id="level">1</b></div>
+    <div class="stat"><span id="scoreName">Score</span><b id="score">0</b></div>
+    <div class="stat"><span id="levelName">Level</span><b id="level">1</b></div>
     <div class="stat"><span>Key</span><b id="key">–</b></div>
-    <div class="stat"><span>Best</span><b id="best">0</b></div>
+    <div id="bestStat" class="stat"><span>Best</span><b id="best">0</b></div>
     <button id="pauseBtn" class="pause" hidden aria-label="Pause">❚❚</button>
   </header>
 
@@ -29,15 +30,43 @@
   <div id="field" class="field">
     <div id="stack" class="stack"></div>
     <div id="banner" class="banner" hidden><div id="bannerText"></div><div id="bannerSub" class="banner-sub"></div></div>
+    <div id="pauseMenu" class="pause-menu" hidden>
+      <div class="pause-title">Paused</div>
+      <button id="resumeBtn" class="start">Go on</button>
+      <div class="buttons">
+        <button id="toPracticeBtn" class="start secondary">Practice</button>
+        <button id="quitBtn" class="start secondary">Quit</button>
+      </div>
+    </div>
     <div id="overlay" class="overlay">
+      <div id="mainView" class="view">
       <h1 id="overlayTitle">Note Drop</h1>
       <p id="overlayText">Play each falling note before it lands. Use a MIDI keyboard, the keys below,
         or A W S E D F T G Y H U J. Missed notes pile up. Every level adds a scale degree.</p>
-      <button id="startBtn" class="start">Start</button>
+      <div class="buttons">
+        <button id="startBtn" class="start">Start</button>
+        <button id="practiceBtn" class="start secondary">Practice</button>
+      </div>
+      <label class="names-switch">
+        <span>Numbers</span>
+        <input type="checkbox" id="solfegeChk" role="switch" aria-label="Show solfège instead of numbers">
+        <span class="switch" aria-hidden="true"></span>
+        <span>Solfège</span>
+      </label>
       <div class="setup">
         <label class="setup-row"><span>MIDI in</span><select id="midiIn"></select></label>
         <label class="setup-row"><span>Sound</span><select id="midiOut"></select><select id="midiChannel" class="channel" aria-label="MIDI channel"></select></label>
         <p id="midiStatus" class="midi-status"></p>
+      </div>
+      </div>
+      <div id="chooseView" class="view" hidden>
+        <h1>Practice</h1>
+        <p>Tap the keys below, or play them on your MIDI keyboard, to choose the notes to practise. Again to leave one out.</p>
+        <div id="chosenList" class="chosen-list"></div>
+        <div class="buttons">
+          <button id="startPracticeBtn" class="start">Start practice</button>
+          <button id="backBtn" class="start secondary">Back</button>
+        </div>
       </div>
     </div>
   </div>

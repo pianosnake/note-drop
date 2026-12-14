@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ORDER, ROWS, Stack, columnX, fallMs, isRight, levelFor, newDegree, pickDegree, pool, semitones,
+  ORDER, ROWS, Stack, columnX, octavesFor, noteValue, SOLFEGE, fallMs, isRight, levelFor, newDegree, pickDegree, pickFrom, pool, semitones,
   START_FALL, MIN_FALL, FAST_LEVEL, FASTEST_FALL, firstRight,
 } from '../js/game.js';
 import { spriteSlot, SPRITE } from '../js/Playable.js';
@@ -42,7 +42,6 @@ test('faster with every right answer, down to the fastest', () => {
   assert.equal(fallMs(fast), MIN_FALL);
   assert.ok(fallMs(fast + 1) < MIN_FALL, 'then faster again');
   assert.ok(fallMs(fast + 10) < fallMs(fast + 9));
-  assert.ok(fallMs(fast + 1) / fallMs(fast) < 0.95, 'more steeply than before level 15 (3% an answer)');
   assert.ok(fallMs(fast + 15) > FASTEST_FALL && fallMs(fast + 16) === FASTEST_FALL, 'fastest about 16 answers in');
   assert.equal(fallMs(1000), FASTEST_FALL);
 });
@@ -67,6 +66,39 @@ test('the next degree: from the level, the new one more often, never three in a 
     }
   }
   assert.equal(pickDegree(8, ['5'], () => 0.999), '♭3', 'after a scale note, a chromatic one can come');
+});
+
+test('practice: the next note from the chosen ones only', () => {
+  const chosen = ['1', '♭3', '6', '♭6'];
+  const seen = new Set();
+  for (let r = 0; r < 1; r += 0.01) seen.add(pickFrom(chosen, null, ['5'], () => r));
+  assert.deepEqual([...seen].sort(), [...chosen].sort());
+  for (let r = 0; r < 1; r += 0.01) assert.ok(!['♭3', '♭6'].includes(pickFrom(chosen, null, ['♭3'], () => r)), 'no two chromatic in a row');
+  // Only chromatic notes chosen: they follow each other, never the same three times.
+  for (let r = 0; r < 1; r += 0.01) {
+    const d = pickFrom(['♭3', '♭6'], null, ['♭3', '♭3'], () => r);
+    assert.equal(d, '♭6');
+  }
+  assert.equal(pickFrom(['♯4'], null, ['♯4', '♯4']), '♯4', 'one note chosen: that one');
+});
+
+test('levels 14, 15 and 16 on: the notes in 2, 3 and 4 octaves', () => {
+  assert.deepEqual([1, 13, 14, 15, 16, 30].map(octavesFor), [1, 1, 2, 3, 4, 4]);
+  const range = (level) => {
+    const values = [];
+    for (let r = 0; r < 1; r += 0.01) ORDER.forEach((d) => values.push(noteValue(60, d, level, () => r)));
+    return [Math.min(...values), Math.max(...values)];
+  };
+  assert.deepEqual(range(13), [60, 71], 'C4-B4');
+  assert.deepEqual(range(14), [48, 71], 'C3-B4');
+  assert.deepEqual(range(15), [48, 83], 'C3-B5');
+  assert.deepEqual(range(16), [36, 83], 'C2-B5');
+  for (let r = 0; r < 1; r += 0.01) {
+    const v = noteValue(60, '♭6', 16, () => r);
+    assert.ok(isRight(v, 60, '♭6'), 'still the degree, any octave');
+    assert.ok(v >= SPRITE.lowest && v <= SPRITE.highest, `${v} is in the sprite`);
+    assert.ok(Math.abs(spriteSlot(v).semitones) <= 1);
+  }
 });
 
 test('the columns line up with the keys, half a white key apart at least', () => {
@@ -118,4 +150,10 @@ test('offline: the service worker keeps every file the game needs', () => {
     .forEach((f) => assert.ok(files.includes(f), `${f} (named in index.html) isn't in sw.js's FILES`));
   const manifest = JSON.parse(fs.readFileSync(new URL('manifest.json', root), 'utf8'));
   manifest.icons.forEach((i) => assert.ok(files.includes(i.src), i.src));
+});
+
+test('solfège: a syllable for every degree, all different', () => {
+  assert.deepEqual(Object.keys(SOLFEGE).sort(), [...ORDER].sort());
+  assert.equal(new Set(Object.values(SOLFEGE)).size, 12);
+  assert.deepEqual(['1', '2', '3', '4', '5', '6', '7'].map((d) => SOLFEGE[d]), ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti']);
 });

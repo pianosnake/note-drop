@@ -5,7 +5,8 @@ Play each one before it lands: on a MIDI keyboard (any octave), the keyboard on 
 **A W S E D F T G Y H U J** (C to B). The tonic has a dot on its key.
 
 - A right answer sends the note to its key and scores a point. The fall gets 3% faster with each one, from 7 s
-  down to 1.6 s (by about level 7); from level 15 it speeds up again, 6% each, down to 0.6 s.
+  down to 1.6 s (by about level 7); from level 15 it speeds up again, down to 1 s. Level 14 spreads the notes over 2 octaves (C3-B4), 15 over 3
+  (C3-B5) and 16 on over 4 (C2-B5): any octave of the right key counts.
 - A wrong key costs a point (not below 0) and makes the falling note fall faster, and it can't be won any more: the
   right key after it piles the note up, as if missed. So does slamming many keys at once (a right key counts only
   with no other key within 60 ms after it).
@@ -18,7 +19,15 @@ Play each one before it lands: on a MIDI keyboard (any octave), the keyboard on 
   root alone) is 3 right answers, the others 8:
   1 · 5 · 3 · 2 · 4 · 7 · 6 · ♭3 · ♯4 · ♭2 · ♭7 · ♭6. Two chromatic notes never come one after the other.
 
-**Space** (or a tap on the field) plays the falling note again; **P** or **Esc** pauses.
+The **Numbers / Solfège** switch on the start screen shows the degrees as numbers (1, ♭3, 5) or as movable-do
+syllables (Do, Me, Sol): Do Ra Re Me Mi Fa Fi Sol Le La Te Ti. It's kept for next time.
+
+**Practice** works on the notes you find hard: tap their keys on the keyboard to choose them (tap again to leave
+one out), then **Start practice**. Only those notes fall; the speed and the cadence between levels are as in a game,
+and no new notes come in. The choice is kept for next time. Practice games don't count for the best score.
+
+**Space** (or a tap on the field) plays the falling note again; **P**, **Esc** or ❚❚ pauses. Paused: **Go on**, or
+leave the game for **Practice** or the start screen (**Quit**); a game left so doesn't count for the best score.
 
 The sound and the player come from [Ear Training Buddy](https://github.com/pianosnake/ear-training-buddy):
 `js/Playable.js` and `sounds/epiano.mp3`, the Tine Electric Piano of the MuseScore_General SoundFont.

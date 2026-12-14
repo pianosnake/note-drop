@@ -8,8 +8,8 @@ try {
   ['degree-drop-midi', 'degree-drop-best', 'note-drop-best'].forEach((k) => localStorage.removeItem(k));
 } catch (e) { /* private mode: nothing saved */ }
 
-const ids = ['score', 'level', 'key', 'best', 'pauseBtn', 'degrees', 'field', 'stack', 'banner', 'bannerText',
-  'bannerSub', 'overlay', 'overlayTitle', 'overlayText', 'startBtn', 'midiIn', 'midiOut', 'midiChannel', 'midiStatus', 'keyboard'];
+const ids = ['score', 'scoreName', 'level', 'levelName', 'bestStat', 'key', 'best', 'pauseBtn', 'degrees', 'field', 'stack', 'banner', 'bannerText',
+  'bannerSub', 'overlay', 'overlayTitle', 'overlayText', 'startBtn', 'practiceBtn', 'solfegeChk', 'pauseMenu', 'resumeBtn', 'toPracticeBtn', 'quitBtn', 'mainView', 'chooseView', 'chosenList', 'startPracticeBtn', 'backBtn', 'midiIn', 'midiOut', 'midiChannel', 'midiStatus', 'keyboard'];
 const els = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
 window.app = new App(els);
 

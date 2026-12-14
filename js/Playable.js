@@ -94,26 +94,36 @@ function context() {
   return audio;
 }
 
-// The sound back after the screen was locked or the app was in the background (iOS): call it on every tap and key,
-// since iOS only starts sound in a gesture. A context that isn't running is resumed; one that is 'interrupted' (iOS),
-// closed, or still not running after a resume on an earlier tap, is replaced by a new one, started here with a moment
-// of silence. The decoded sounds are kept: an AudioBuffer plays in any context.
+// The sound back after the screen was off or the app was in the background (iOS): call it on every tap and key,
+// since iOS only starts sound in a gesture. After the page was hidden the context is rebuilt, whatever state it
+// reports: iOS can leave it 'running' with no sound coming out, or 'interrupted'. Otherwise a suspended one is resumed
+// (once; still not running on the next tap, it's rebuilt too). A new context is started here with a moment of silence,
+// and decodes the sound again (from the bytes already fetched) rather than trusting buffers from the old one.
 export function wake() {
-  if (!audio || audio.ctx.state === 'running') return;
+  if (!audio) return;
   const { ctx } = audio;
-  if (ctx.state === 'suspended' && !audio.resumed) {
-    audio.resumed = true;
-    ctx.resume().catch(() => {});
-    return;
+  if (!audio.stale) {
+    if (ctx.state === 'running') return;
+    if (ctx.state === 'suspended' && !audio.resumed) {
+      audio.resumed = true;
+      ctx.resume().catch(() => {});
+      return;
+    }
   }
   if (ctx.state !== 'closed') ctx.close().catch(() => {});
   sounding.clear();
+  Object.keys(decoded).forEach((name) => { decoded[name] = null; });
   audio = null;
   const fresh = context().ctx;
   const silence = fresh.createBufferSource();
   silence.buffer = fresh.createBuffer(1, 1, fresh.sampleRate);
   silence.connect(fresh.destination);
   silence.start();
+}
+
+// The page hidden (the screen off, another app): its sound can't be trusted when it comes back (wake).
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.hidden && audio) audio.stale = true; });
 }
 
 function sprite(ctx) {

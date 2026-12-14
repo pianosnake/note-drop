@@ -1,34 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <!-- Note Drop's icon: a note block falling toward the keys. Full-bleed (maskable): the art stays in the middle 80%. -->
-  <rect width="512" height="512" fill="#141b33"/>
-  <rect y="0" width="512" height="330" fill="#1f2a55"/>
-  <!-- the falling block, with an eighth note on it -->
-  <rect x="166" y="92" width="180" height="128" rx="26" fill="#ffd166"/>
-  <g fill="#141b33">
-    <ellipse cx="236" cy="184" rx="26" ry="19" transform="rotate(-20 236 184)"/>
-    <rect x="254" y="112" width="11" height="74"/>
-    <path d="M265 112 q34 10 36 44 q-12 -22 -36 -22 z"/>
-  </g>
-  <!-- motion lines -->
-  <g stroke="#ffd166" stroke-width="8" stroke-linecap="round" opacity="0.45">
-    <line x1="200" y1="62" x2="200" y2="40"/>
-    <line x1="256" y1="70" x2="256" y2="36"/>
-    <line x1="312" y1="62" x2="312" y2="40"/>
-  </g>
-  <!-- the keys -->
-  <g fill="#f4f6fc">
-    <rect x="52" y="340" width="76" height="132" rx="10"/>
-    <rect x="134" y="340" width="76" height="132" rx="10"/>
-    <rect x="216" y="340" width="76" height="132" rx="10"/>
-    <rect x="298" y="340" width="76" height="132" rx="10"/>
-    <rect x="380" y="340" width="76" height="132" rx="10"/>
-  </g>
-  <g fill="#262b3d">
-    <rect x="108" y="340" width="46" height="78" rx="7"/>
-    <rect x="190" y="340" width="46" height="78" rx="7"/>
-    <rect x="354" y="340" width="46" height="78" rx="7"/>
-  </g>
-  <!-- the key it lands on -->
-  <rect x="216" y="340" width="76" height="132" rx="10" fill="#5ee6a8"/>
-  <rect x="190" y="340" width="46" height="78" rx="7" fill="#262b3d"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Note Drop's icon: the falling note (note-art.png, transparent) on the game's navy, with a soft glow behind it.
+       Full-bleed for "maskable": the note stays within the middle circle a phone may crop the icon to.
+       Rendered: rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png (and 192, and 180 for apple-touch-icon.png). -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="44%" r="60%">
+      <stop offset="0" stop-color="#26386f"/>
+      <stop offset="1" stop-color="#141b33"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- the art is 1243 x 1266, the note itself in its middle: scaled to 440 tall, centred on the note -->
+  <image xlink:href="note-art.png" x="40" y="44" width="432" height="440" preserveAspectRatio="xMidYMid meet"/>
 </svg>
